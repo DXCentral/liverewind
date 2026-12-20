@@ -1,10 +1,30 @@
 # Live Rewind for SDR#
 
-Early preview 1.0.2.0 for SDR# 1922 Beta, Windows x64 / .NET 10.
+Studio UI 1.1.0.0 for SDR# 1922 Beta / .NET 10 on Windows. The managed plugin targets AnyCPU; current and March x64 hosts were checked. x86 remains unverified.
 
-Rewind the full incoming IQ band while live reception keeps being captured. Dock the panel as a wide tab alongside Micro Tuner. This preview needs live-receiver testing before public release.
+Rewind the full incoming IQ band while live reception keeps being captured. Dock the panel as a wide tab alongside Micro Tuner. This update changes the interface; capture, replay, recording and tuning-protection engines retain their previous implementation. Review the layout before filming a walkthrough.
 
-## 1.0.2 startup preference
+## Studio interface: 1.1.0
+
+The dock now uses the Studio visual system shared with Clock and AAP: charcoal surfaces, gold accents, rounded controls, a power button and matching selectors. The installed version is always in the header. Layout wraps for side docks and stays timeline-first in a wide Micro Tuner stack; checked widths span 320-1600 pixels.
+
+- **Buffer power** replaces the plain enable checkbox and controls the same current-session setting. **Auto-enable on startup** remains separate.
+- **Cycle / Format / UTC-Local / Save folder** retain their original meanings. Capture-sensitive choices are disabled while buffering.
+- **Save & Record**, **Stop & New Buffer**, **Play/Pause** and **Go Live** include drawn icons beside their labels. Step controls retain -/+1, 5, 10 and 30 seconds.
+- The gold timeline indicates listening position; its time readout shows the capture time and delay behind live. Capture continues during rewind and pause. Dragging retains the same source-history identity guard as before.
+- Hover the power, startup, timeline, save and transport controls for brief help. Settings continue using the existing preference key.
+
+No shared UI DLL is required: both plugins compile the same shared Studio source controls. The audio/DSP path, saved IQ format, fixed-cycle expiry, notes/Clock/recording APIs and retune warning behavior are unchanged.
+
+## 1.0.3 DX Notes integration
+
+Adds the optional DX Notes position and jump-back bridge. A saved buffer supplies its kept file path, recorded sample position, frequency and capture time. Notes can seek within that saved history while capture continues; temporary unsaved IQ is not silently kept. When Scheduler supplies history, notes follow its file splits and original recorded sample rate, including rate-adapted replay. A small version label now appears beside the save-folder controls.
+
+No capture engine, recording format, filenames, startup preference or cycle lifecycle was changed for this integration. DX Notes stores searchable receiver/title labels in its separate notebook. It does not rename IQ. Scheduler 1.0.9 requires no update for this preview.
+
+This release's native checks cover note mapping, a real saved capture file promoted to kept storage, rejection of temporary storage, native replay positions and paused state. The capture/history bridge trials use controlled state in native SDR#, not a physical live-receiver session. Earlier release validation remains historical evidence; see VALIDATION.json for the scope of this pass.
+
+## Included 1.0.2 startup preference
 
 **Auto-enable on startup** is a separate, saved preference beside **Enable buffer**. It is off by default, including when upgrading from an older version. Check it to arm Live Rewind each time SDR# starts; capture begins when a live complex-IQ source is running. It does not start the radio or choose a receiver.
 
@@ -21,13 +41,13 @@ Native SDR# 1922 tests reproduced three nested warnings in the original build (t
 ## Install
 
 1. Finish recordings and close SDR#.
-2. Extract the **preview ZIP** into the folder containing SDRSharp.exe. Preserve its Plugins directory. The DLL belongs at `Plugins\SDRSharp.LiveRewind\SDRSharp.LiveRewind.dll`.
+2. Extract the **install ZIP** into the folder containing SDRSharp.exe. Preserve its Plugins directory. The DLL belongs at `Plugins\SDRSharp.LiveRewind\SDRSharp.LiveRewind.dll`.
 3. Keep exactly one Live Rewind DLL in the Plugins tree. Back up older copies outside Plugins. Preserve SDRSharp.config and your recordings.
 4. Open **Menu → Plugins → Baseband : Live Rewind**.
 
-The source ZIP is for developers: put its LiveRewind folder beside `lib` in Airspy's VDK, follow the VDK setup instructions, and run `dotnet build -c Release`. SDR#, the VDK libraries, drivers, recordings, and personal configuration are not included.
+The source ZIP is for developers: put its LiveRewind and Shared folders beside `lib` in Airspy's VDK, follow the VDK setup instructions, and run `dotnet build -c Release`. SDR#, the VDK libraries, drivers, recordings, and personal configuration are not included.
 
-**If IQ Recorder and Scheduler is installed in this SDR# window, update it to 1.0.5.0 before enabling Live Rewind.** Earlier versions cannot provide the separate live-IQ recording path. Clock 1.0.1.0 is an optional companion that shows the capture time while reviewing delayed live IQ. IQ Review remains the navigator for existing files.
+**If IQ Recorder and Scheduler is installed in this SDR# window, use version 1.0.5.0 or later (1.0.9.0 recommended for current recorder fixes) before enabling Live Rewind.** Earlier versions cannot provide the separate live-IQ recording path. Clock 1.0.1.0 is an optional companion that shows the capture time while reviewing delayed live IQ. IQ Review remains the navigator for existing files.
 
 ## Buffer and review
 
